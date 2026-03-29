@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Планировщик проекта — Искатели</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="light"]{
+  --color-bg:#f7f6f2;--color-surface:#f9f8f5;--color-surface-2:#fbfbf9;
+  --color-surface-offset:#f3f0ec;--color-surface-offset-2:#edeae5;
+  --color-surface-dynamic:#e6e4df;--color-divider:#dcd9d5;--color-border:#d4d1ca;
+  --color-text:#28251d;--color-text-muted:#7a7974;--color-text-faint:#bab9b4;
+  --color-text-inverse:#f9f8f4;
+  --color-primary:#01696f;--color-primary-hover:#0c4e54;--color-primary-active:#0f3638;
+  --color-primary-highlight:#cedcd8;
+  --color-warning:#964219;--color-warning-highlight:#ddcfc6;
+  --color-error:#a12c7b;--color-error-highlight:#e0ced7;
+  --color-success:#437a22;--color-success-highlight:#d4dfcc;
+  --color-orange:#da7101;--color-orange-highlight:#e7d7c4;
+  --color-gold:#d19900;--color-gold-highlight:#e9e0c6;
+  --color-blue:#006494;--color-blue-highlight:#c6d8e4;
+  --color-purple:#7a39bb;--color-purple-highlight:#dacfde;
+  --radius-sm:0.375rem;--radius-md:0.5rem;--radius-lg:0.75rem;
+  --radius-xl:1rem;--radius-full:9999px;
+  --shadow-sm:0 1px 2px oklch(0.2 0.01 80/0.06);
+  --shadow-md:0 4px 12px oklch(0.2 0.01 80/0.08);
+  --shadow-lg:0 12px 32px oklch(0.2 0.01 80/0.12);
+  --tr:180ms cubic-bezier(0.16,1,0.3,1);
+  --text-xs:clamp(0.75rem,0.7rem + 0.25vw,0.875rem);
+  --text-sm:clamp(0.875rem,0.8rem + 0.35vw,1rem);
+  --text-base:clamp(1rem,0.95rem + 0.25vw,1.125rem);
+  --text-lg:clamp(1.125rem,1rem + 0.75vw,1.5rem);
+  --space-1:0.25rem;--space-2:0.5rem;--space-3:0.75rem;--space-4:1rem;
+  --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
+  --font-body:'Satoshi','Inter',sans-serif;
+  --font-mono:'JetBrains Mono','Courier New',monospace;
+}
+[data-theme="dark"]{
+  --color-bg:#171614;--color-surface:#1c1b19;--color-surface-2:#201f1d;
+  --color-surface-offset:#1d1c1a;--color-surface-offset-2:#22211f;
+  --color-surface-dynamic:#2d2c2a;--color-divider:#262523;--color-border:#393836;
+  --color-text:#cdccca;--color-text-muted:#797876;--color-text-faint:#5a5957;
+  --color-text-inverse:#2b2a28;
+  --color-primary:#4f98a3;--color-primary-hover:#227f8b;--color-primary-active:#1a626b;
+  --color-primary-highlight:#313b3b;
+  --color-warning:#bb653b;--color-warning-highlight:#564942;
+  --color-error:#d163a7;--color-error-highlight:#4c3d46;
+  --color-success:#6daa45;--color-success-highlight:#3a4435;
+  --color-orange:#fdab43;--color-orange-highlight:#564b3e;
+  --color-gold:#e8af34;--color-gold-highlight:#4d4332;
+  --color-blue:#5591c7;--color-blue-highlight:#3a4550;
+  --color-purple:#a86fdf;--color-purple-highlight:#4e4652;
+  --shadow-sm:0 1px 2px oklch(0 0 0/0.2);
+  --shadow-md:0 4px 12px oklch(0 0 0/0.3);
+  --shadow-lg:0 12px 32px oklch(0 0 0/0.4);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){
+  --color-bg:#171614;--color-surface:#1c1b19;--color-surface-2:#201f1d;
+  --color-surface-offset:#1d1c1a;--color-border:#393836;--color-divider:#262523;
+  --color-text:#cdccca;--color-text-muted:#797876;--color-text-faint:#5a5957;
+  --color-text-inverse:#2b2a28;--color-primary:#4f98a3;
+  --color-primary-hover:#227f8b;--color-primary-highlight:#313b3b;
+}}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{min-height:100dvh;font-family:var(--font-body);font-size:var(--text-sm);color:var(--color-text);background:var(--color-bg)}
+button{cursor:pointer;background:none;border:none;font:inherit;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px;border-radius:var(--radius-sm)}
+
+.app{display:flex;flex-direction:column;min-height:100dvh}
+
+/* ─── TOPBAR ─────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--space-3) var(--space-6);
+  background:var(--color-surface);
+  border-bottom:1px solid var(--color-border);
+  box-shadow:var(--shadow-sm);gap:var(--space-4)
+}
+.topbar-left{display:flex;align-items:center;gap:var(--space-3)}
+.topbar-right{display:flex;align-items:center;gap:var(--space-2)}
+.logo{display:flex;align-items:center;gap:var(--space-2);text-decoration:none;color:var(--color-text)}
+.logo-mark{width:28px;height:28px;flex-shrink:0}
+.logo-text{font-weight:700;font-size:var(--text-sm);letter-spacing:-0.01em}
+.logo-sub{font-size:var(--text-xs);color:var(--color-text-muted);font-weight:400}
+.project-name-input{
+  font-size:var(--text-sm);font-weight:600;background:transparent;
+  border:1px solid transparent;border-radius:var(--radius-sm);
+  padding:var(--space-1) var(--space-2);max-width:220px;
+  transition:border-color var(--tr),background var(--tr)
+}
+.project-name-input:hover{border-color:var(--color-border);background:var(--color-surface-offset)}
+.project-name-input:focus{border-color:var(--color-primary);background:var(--color-surface-2);outline:none}
+
+.btn{
+  display:inline-flex;align-items:center;gap:0.375rem;
+  padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);
+  font-size:var(--text-xs);font-weight:500;white-space:nowrap;
+  transition:background var(--tr),color var(--tr),box-shadow var(--tr)
+}
+.btn-primary{background:var(--color-primary);color:var(--color-text-inverse)}
+.btn-primary:hover{background:var(--color-primary-hover)}
+.btn-secondary{background:var(--color-surface-offset);color:var(--color-text);border:1px solid var(--color-border)}
+.btn-secondary:hover{background:var(--color-surface-dynamic)}
+.btn-ghost{color:var(--color-text-muted);padding:var(--space-2)}
+.btn-ghost:hover{background:var(--color-surface-offset);color:var(--color-text)}
+.theme-toggle{
+  display:flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:var(--radius-md);
+  color:var(--color-text-muted);transition:background var(--tr)
+}
+.theme-toggle:hover{background:var(--color-surface-offset);color:var(--color-text)}
+
+/* ─── TOOLBAR ─────────────────────────────── */
+.toolbar{
+  display:flex;align-items:center;gap:var(--space-3);
+  padding:var(--space-3) var(--space-6);
+  background:var(--color-surface-2);
+  border-bottom:1px solid var(--color-divider);flex-wrap:wrap
+}
+.toolbar-group{display:flex;align-items:center;gap:var(--space-2)}
+.toolbar-label{font-size:var(--text-xs);color:var(--color-text-muted);font-weight:500}
+.toolbar-sep{width:1px;height:20px;background:var(--color-divider);margin:0 var(--space-1)}
+.pipeline-select,.date-input{
+  padding:0.375rem var(--space-3);border:1px solid var(--color-border);
+  border-radius:var(--radius-md);background:var(--color-surface);
+  font-size:var(--text-xs);font-weight:500;color:var(--color-text);
+  transition:border-color var(--tr)
+}
+.date-input{font-family:var(--font-mono);font-weight:400}
+.pipeline-select:hover,.date-input:hover{border-color:var(--color-primary)}
+.pipeline-select:focus,.date-input:focus{
+  outline:none;border-color:var(--color-primary);
+  box-shadow:0 0 0 3px oklch(from var(--color-primary) l c h/0.15)
+}
+
+/* ─── GANTT ──────────────────────────────── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.gantt-wrap{flex:1;overflow:auto;position:relative;background:var(--color-bg)}
+.gantt-wrap::-webkit-scrollbar{width:8px;height:8px}
+.gantt-wrap::-webkit-scrollbar-track{background:var(--color-surface-offset)}
+.gantt-wrap::-webkit-scrollbar-thumb{background:var(--color-divider);border-radius:var(--radius-full)}
+.gantt-wrap::-webkit-scrollbar-thumb:hover{background:var(--color-border)}
+
+#ganttContainer{position:relative}
+
+.gc{
+  border-bottom:1px solid var(--color-divider);
+  border-right:1px solid oklch(from var(--color-text) l c h/0.06);
+  background:var(--color-surface-2);
+  font-size:var(--text-xs);font-variant-numeric:tabular-nums
+}
+.gc-head-month{
+  background:var(--color-surface);padding:var(--space-2) var(--space-3);
+  font-weight:700;font-size:var(--text-xs);text-transform:uppercase;
+  letter-spacing:0.06em;color:var(--color-text-muted);
+  border-bottom:1px solid var(--color-divider);text-align:center
+}
+.gc-head-day{
+  background:var(--color-surface);text-align:center;
+  padding:var(--space-2) 0;font-size:10px;font-family:var(--font-mono);
+  color:var(--color-text-muted);border-bottom:2px solid var(--color-border);
+  line-height:1;user-select:none
+}
+.gc-head-day.weekend{color:var(--color-error);background:color-mix(in oklch,var(--color-error) 6%,var(--color-surface))}
+.gc-head-day.today{background:var(--color-primary-highlight);color:var(--color-primary);font-weight:700}
+
+.g-task-col{position:sticky;left:0;z-index:40;background:var(--color-surface);border-right:2px solid var(--color-border)}
+.g-comment-col{position:sticky;z-index:39;background:var(--color-surface-offset);border-right:1px solid var(--color-border)}
+
+.gc-head-task{
+  background:var(--color-surface);padding:var(--space-2) var(--space-3);
+  font-weight:700;font-size:var(--text-xs);text-transform:uppercase;
+  letter-spacing:0.05em;color:var(--color-text-muted);
+  border-bottom:2px solid var(--color-border);
+  display:flex;align-items:center;gap:var(--space-2)
+}
+.gc-head-comment{
+  background:var(--color-surface-offset);padding:var(--space-2) var(--space-3);
+  font-weight:700;font-size:var(--text-xs);text-transform:uppercase;
+  letter-spacing:0.05em;color:var(--color-text-muted);
+  border-bottom:2px solid var(--color-border)
+}
+
+.gc-task{
+  background:var(--color-surface);padding:var(--space-2) var(--space-3);
+  display:flex;align-items:center;gap:var(--space-2);min-height:40px
+}
+.gc-task:hover{background:color-mix(in oklch,var(--color-primary) 4%,var(--color-surface))}
+.gc-task.group-header{background:var(--color-surface-offset-2);font-weight:700}
+.gc-task.highlight-dep{background:color-mix(in oklch,var(--color-gold) 12%,var(--color-surface))!important}
+.gc-comment{
+  background:var(--color-surface-offset);padding:var(--space-2) var(--space-3);
+  min-height:40px;display:flex;align-items:center
+}
+
+.gc-day{position:relative;min-height:40px;cursor:pointer;transition:background var(--tr)}
+.gc-day.weekend{background:color-mix(in oklch,var(--color-bg) 50%,var(--color-surface-offset))}
+.gc-day.today-col{background:color-mix(in oklch,var(--color-primary) 5%,var(--color-surface-2))}
+.gc-day:hover{background:color-mix(in oklch,var(--color-primary) 8%,var(--color-surface-2))}
+
+/* ─── BARS ───────────────────────────────── */
+.gantt-bars-layer{position:absolute;inset:0;pointer-events:none;z-index:10}
+.gantt-bar{
+  position:absolute;height:22px;border-radius:var(--radius-full);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:600;color:var(--color-text-inverse);
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  padding:0 var(--space-2);cursor:pointer;pointer-events:all;
+  transition:opacity var(--tr),filter var(--tr),box-shadow var(--tr);
+  box-shadow:0 1px 3px oklch(0 0 0/0.2);user-select:none
+}
+.gantt-bar:hover{filter:brightness(1.08);box-shadow:0 2px 6px oklch(0 0 0/0.3)}
+.gantt-bar.selected{outline:2px solid var(--color-text);outline-offset:1px}
+.gantt-bar.dep-highlight{box-shadow:0 0 0 2px var(--color-gold),0 2px 6px oklch(0 0 0/0.2)!important}
+
+.cat-pre{background:var(--color-blue)}
+.cat-visual{background:var(--color-primary)}
+.cat-approval{background:var(--color-gold);color:#28251d}
+.cat-post{background:var(--color-purple)}
+.cat-delivery{background:var(--color-success)}
+.cat-anim{background:var(--color-orange)}
+.cat-group{background:var(--color-surface-dynamic);color:var(--color-text)}
+
+/* ─── DEPENDENCY ARROWS ──────────────────── */
+.dep-svg{position:absolute;inset:0;pointer-events:none;z-index:12;overflow:visible}
+.dep-arrow{fill:none;stroke:var(--color-gold);stroke-width:1.5;stroke-dasharray:4 3;opacity:0.7;marker-end:url(#arrowhead)}
+.dep-arrow.highlighted{stroke:var(--color-gold);stroke-width:2;opacity:1;stroke-dasharray:none}
+
+/* ─── EDIT PANEL ─────────────────────────── */
+.edit-panel{
+  position:fixed;right:0;top:0;bottom:0;width:340px;
+  background:var(--color-surface);border-left:1px solid var(--color-border);
+  box-shadow:var(--shadow-lg);display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform 300ms cubic-bezier(0.16,1,0.3,1);z-index:200
+}
+.edit-panel.open{transform:translateX(0)}
+.edit-panel-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--space-4);border-bottom:1px solid var(--color-border)
+}
+.edit-panel-title{font-weight:700;font-size:var(--text-sm)}
+.edit-panel-body{flex:1;overflow-y:auto;padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-4)}
+
+.field-group{display:flex;flex-direction:column;gap:var(--space-2)}
+.field-label{font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.05em}
+.field-input{
+  padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);
+  border-radius:var(--radius-md);background:var(--color-surface-offset);
+  font-size:var(--text-sm);transition:border-color var(--tr)
+}
+.field-input:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px oklch(from var(--color-primary) l c h/0.15)}
+
+.cat-picker{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.cat-chip{
+  padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);
+  font-size:11px;font-weight:600;cursor:pointer;border:2px solid transparent;
+  transition:border-color var(--tr),opacity var(--tr);opacity:0.7
+}
+.cat-chip:hover{opacity:0.9}
+.cat-chip.active{border-color:var(--color-text);opacity:1}
+.cat-chip[data-cat="pre"]{background:var(--color-blue);color:white}
+.cat-chip[data-cat="visual"]{background:var(--color-primary);color:white}
+.cat-chip[data-cat="approval"]{background:var(--color-gold);color:#28251d}
+.cat-chip[data-cat="post"]{background:var(--color-purple);color:white}
+.cat-chip[data-cat="delivery"]{background:var(--color-success);color:white}
+.cat-chip[data-cat="anim"]{background:var(--color-orange);color:white}
+.cat-chip[data-cat="group"]{background:var(--color-surface-dynamic);color:var(--color-text)}
+
+.dur-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:var(--space-1) var(--space-3);background:var(--color-primary-highlight);
+  color:var(--color-primary);border-radius:var(--radius-full);
+  font-size:var(--text-xs);font-weight:700;font-family:var(--font-mono)
+}
+.shift-badge{
+  display:inline-flex;align-items:center;gap:0.25rem;
+  padding:var(--space-1) var(--space-2);border-radius:var(--radius-full);
+  font-size:var(--text-xs);font-weight:700;font-family:var(--font-mono)
+}
+.shift-pos{background:var(--color-success-highlight);color:var(--color-success)}
+.shift-neg{background:var(--color-error-highlight);color:var(--color-error)}
+
+/* Dep list in panel */
+.dep-list{display:flex;flex-direction:column;gap:var(--space-2)}
+.dep-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);
+  background:var(--color-surface-offset);border:1px solid var(--color-border);
+  font-size:var(--text-xs)
+}
+.dep-item-name{font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dep-item-del{
+  flex-shrink:0;width:20px;height:20px;display:flex;align-items:center;justify-content:center;
+  border-radius:var(--radius-sm);color:var(--color-error);font-size:11px;
+  transition:background var(--tr)
+}
+.dep-item-del:hover{background:var(--color-error-highlight)}
+.dep-empty{font-size:var(--text-xs);color:var(--color-text-faint);font-style:italic;padding:var(--space-2) 0}
+
+.lag-input{
+  width:56px;padding:var(--space-1) var(--space-2);border:1px solid var(--color-border);
+  border-radius:var(--radius-sm);background:var(--color-surface-2);
+  font-size:var(--text-xs);font-family:var(--font-mono);text-align:center;
+  transition:border-color var(--tr)
+}
+.lag-input:focus{outline:none;border-color:var(--color-primary)}
+
+/* ─── ADD TASK MODAL ─────────────────────── */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:300;
+  background:oklch(from var(--color-bg) l c h/0.75);
+  backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity 200ms ease
+}
+.modal-backdrop.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);padding:var(--space-6);
+  width:500px;max-width:calc(100vw - 2rem);
+  box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:var(--space-4);
+  transform:translateY(8px);transition:transform 200ms ease
+}
+.modal-backdrop.open .modal{transform:translateY(0)}
+.modal-title{font-weight:700;font-size:var(--text-lg)}
+.modal-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.modal-footer{display:flex;justify-content:flex-end;gap:var(--space-2);margin-top:var(--space-2)}
+
+/* ─── CASCADE TOAST ──────────────────────── */
+.cascade-info{
+  padding:var(--space-3) var(--space-4);
+  background:color-mix(in oklch,var(--color-gold) 12%,var(--color-surface));
+  border:1px solid var(--color-gold);border-radius:var(--radius-md);
+  font-size:var(--text-xs);color:var(--color-text);
+  display:flex;align-items:flex-start;gap:var(--space-2)
+}
+.cascade-info strong{color:var(--color-gold);display:block;margin-bottom:2px}
+
+/* ─── LEGEND ─────────────────────────────── */
+.legend{
+  display:flex;align-items:center;gap:var(--space-4);
+  padding:var(--space-2) var(--space-6);
+  background:var(--color-surface-2);
+  border-top:1px solid var(--color-divider);flex-wrap:wrap
+}
+.legend-item{display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--color-text-muted)}
+.legend-dot{width:10px;height:10px;border-radius:var(--radius-full);flex-shrink:0}
+
+/* ─── INLINE EDITABLE ────────────────────── */
+.editable{
+  background:transparent;border:none;font:inherit;color:inherit;
+  width:100%;cursor:text;border-radius:var(--radius-sm);padding:2px 4px;
+  transition:background var(--tr),box-shadow var(--tr)
+}
+.editable:hover{background:color-mix(in oklch,var(--color-primary) 6%,transparent)}
+.editable:focus{outline:none;background:var(--color-surface-2);box-shadow:0 0 0 2px var(--color-primary)}
+.comment-editable{
+  background:transparent;border:none;font:inherit;color:var(--color-text-muted);
+  font-size:var(--text-xs);width:100%;cursor:text;border-radius:var(--radius-sm);padding:2px 4px;
+  transition:background var(--tr)
+}
+.comment-editable:hover{background:color-mix(in oklch,var(--color-primary) 4%,transparent)}
+.comment-editable:focus{outline:none;background:var(--color-surface-2);box-shadow:0 0 0 2px var(--color-primary)}
+
+.row-delete{
+  opacity:0;width:16px;height:16px;display:flex;align-items:center;
+  justify-content:center;border-radius:var(--radius-sm);color:var(--color-error);
+  font-size:12px;transition:opacity var(--tr),background var(--tr);flex-shrink:0
+}
+.gc-task:hover .row-delete{opacity:1}
+.row-delete:hover{background:var(--color-error-highlight)}
+
+.add-row-btn{
+  display:flex;align-items:center;gap:var(--space-2);
+  padding:var(--space-2) var(--space-3);background:transparent;
+  font-size:var(--text-xs);color:var(--color-text-muted);cursor:pointer;
+  transition:background var(--tr),color var(--tr);
+  border-top:1px dashed var(--color-divider)
+}
+.add-row-btn:hover{background:var(--color-surface-offset);color:var(--color-primary)}
+
+.today-line{
+  position:absolute;top:0;bottom:0;width:2px;background:var(--color-primary);
+  z-index:20;pointer-events:none
+}
+.today-line::before{
+  content:'Сегодня';position:absolute;top:4px;left:4px;
+  font-size:9px;font-weight:700;color:var(--color-primary);white-space:nowrap
+}
+
+/* ─── TOAST ──────────────────────────────── */
+.toast-wrap{position:fixed;bottom:var(--space-6);left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:var(--space-2);align-items:center;pointer-events:none}
+.toast{
+  padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);
+  background:var(--color-text);color:var(--color-bg);
+  font-size:var(--text-xs);font-weight:600;box-shadow:var(--shadow-md);
+  animation:toastIn 200ms ease forwards
+}
+.toast.out{animation:toastOut 300ms ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(6px)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="logo" href="#">
+      <svg class="logo-mark" viewBox="0 0 28 28" fill="none" aria-label="Искатели">
+        <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.25"/>
+        <circle cx="14" cy="14" r="7" fill="var(--color-primary)" opacity="0.15"/>
+        <circle cx="14" cy="14" r="4" fill="var(--color-primary)"/>
+        <path d="M14 4v3M14 21v3M4 14h3M21 14h3" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+        <circle cx="20.5" cy="7.5" r="2.5" fill="none" stroke="var(--color-primary)" stroke-width="1.5"/>
+        <line x1="22.2" y1="9.2" x2="24" y2="11" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="logo-text">Искатели</div>
+        <div class="logo-sub">Планировщик проектов</div>
+      </div>
+    </a>
+    <div style="width:1px;height:28px;background:var(--color-divider);margin:0 4px"></div>
+    <input type="text" class="project-name-input" id="projectName" value="Новый проект" spellcheck="false">
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-secondary" onclick="exportCSV()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>CSV
+    </button>
+    <button class="btn btn-primary" onclick="openAddModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Добавить этап
+    </button>
+    <button class="theme-toggle" data-theme-toggle aria-label="Сменить тему">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="toolbar-group">
+    <span class="toolbar-label">Пайплайн:</span>
+    <select class="pipeline-select" id="pipelineSelect" onchange="loadPipeline(this.value)">
+      <option value="">— выбрать шаблон —</option>
+      <option value="ai_video">AI-видео (полный цикл)</option>
+      <option value="ai_static">AI-статика (рекламные кадры)</option>
+      <option value="animation">Анимационный ролик</option>
+      <option value="social">Контент для соцсетей</option>
+      <option value="empty">Пустой проект</option>
+    </select>
+  </div>
+  <div class="toolbar-sep"></div>
+  <div class="toolbar-group">
+    <span class="toolbar-label">Старт:</span>
+    <input type="date" class="date-input" id="startDate" onchange="onDateChange()">
+  </div>
+  <div class="toolbar-group">
+    <span class="toolbar-label">Финиш:</span>
+    <input type="date" class="date-input" id="endDate" onchange="onDateChange()">
+  </div>
+  <div class="toolbar-sep"></div>
+  <div id="statsWrap" style="display:flex;align-items:center;gap:8px"></div>
+</div>
+
+<!-- GANTT -->
+<div class="main">
+  <div class="gantt-wrap" id="ganttWrap">
+    <div id="ganttContainer"></div>
+  </div>
+  <div class="legend">
+    <span style="font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted)">Категории:</span>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--color-blue)"></div> Подготовка</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--color-primary)"></div> Визуал</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--color-gold)"></div> Согласование</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--color-purple)"></div> Постпродакшн</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--color-orange)"></div> Анимация</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--color-success)"></div> Выдача</div>
+    <div class="legend-item">
+      <svg width="22" height="10" viewBox="0 0 22 10"><line x1="0" y1="5" x2="16" y2="5" stroke="var(--color-gold)" stroke-width="1.5" stroke-dasharray="4 3"/><polygon points="14,2 20,5 14,8" fill="var(--color-gold)"/></svg>
+      Зависимость
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- EDIT PANEL -->
+<aside class="edit-panel" id="editPanel">
+  <div class="edit-panel-header">
+    <span class="edit-panel-title">Редактировать этап</span>
+    <button class="btn btn-ghost" onclick="closeEditPanel()" aria-label="Закрыть">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="edit-panel-body" id="editPanelBody"></div>
+</aside>
+
+<!-- ADD MODAL -->
+<div class="modal-backdrop" id="addModal" onclick="closeAddModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Новый этап</div>
+    <div class="field-group">
+      <label class="field-label" for="newTaskName">Название этапа</label>
+      <input type="text" class="field-input" id="newTaskName" placeholder="Например: Генерация персонажей">
+    </div>
+    <div class="modal-row">
+      <div class="field-group">
+        <label class="field-label" for="newTaskStart">Дата начала</label>
+        <input type="date" class="field-input" id="newTaskStart">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="newTaskEnd">Дата завершения</label>
+        <input type="date" class="field-input" id="newTaskEnd">
+      </div>
+    </div>
+    <div class="field-group">
+      <span class="field-label">Категория</span>
+      <div class="cat-picker" id="newTaskCatPicker">
+        <div class="cat-chip active" data-cat="pre" onclick="selectNewCat('pre')">Подготовка</div>
+        <div class="cat-chip" data-cat="visual" onclick="selectNewCat('visual')">Визуал</div>
+        <div class="cat-chip" data-cat="approval" onclick="selectNewCat('approval')">Согласование</div>
+        <div class="cat-chip" data-cat="post" onclick="selectNewCat('post')">Постпродакшн</div>
+        <div class="cat-chip" data-cat="anim" onclick="selectNewCat('anim')">Анимация</div>
+        <div class="cat-chip" data-cat="delivery" onclick="selectNewCat('delivery')">Выдача</div>
+        <div class="cat-chip" data-cat="group" onclick="selectNewCat('group')">Группа</div>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="newTaskComment">Комментарий</label>
+      <textarea class="field-input" id="newTaskComment" rows="2" placeholder="Пояснение для команды…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeAddModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="addTaskFromModal()">Добавить этап</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============================================================
+   STATE
+============================================================ */
+let projectData = { name: 'Новый проект', startDate: null, endDate: null, tasks: [] };
+let selectedTaskId = null;
+let newTaskCat = 'pre';
+
+const CAT_LABELS = {
+  pre:'Подготовка', visual:'Визуал / Генерация', approval:'Согласование',
+  post:'Постпродакшн', anim:'Анимация', delivery:'Выдача', group:'Группа'
+};
+
+/* ============================================================
+   PIPELINES  — каждый этап имеет поле deps:[idx...] с индексами
+   предшественников в массиве tasks данного пайплайна
+============================================================ */
+const PIPELINES = {
+  ai_video: {
+    name:'AI-видео (полный цикл)', duration:27,
+    tasks:[
+      {name:'Созвон установочный',             cat:'pre',      startOffset:0,  dur:1, comment:'ИИшка ли это, CG или совместная работа', deps:[]},
+      {name:'Тесты демо части / пэкшот',       cat:'pre',      startOffset:1,  dur:2, comment:'', deps:[0]},
+      {name:'Раскадровка классическая',         cat:'pre',      startOffset:1,  dur:3, comment:'', deps:[0]},
+      {name:'Согласование раскадровки',         cat:'approval', startOffset:4,  dur:2, comment:'', deps:[2]},
+      {name:'Генерация персонажей',             cat:'visual',   startOffset:3,  dur:3, comment:'', deps:[0]},
+      {name:'Согласование персонажей',          cat:'approval', startOffset:6,  dur:2, comment:'', deps:[4]},
+      {name:'Генерация статики, ключевые кадры',cat:'visual',   startOffset:5,  dur:4, comment:'Кадры с персонажами', deps:[4]},
+      {name:'Премонтаж статики',                cat:'post',     startOffset:9,  dur:1, comment:'Внутреннее согласование', deps:[6]},
+      {name:'Клинап согласованных кадров',      cat:'post',     startOffset:10, dur:2, comment:'Чистые кадры для клиента', deps:[7]},
+      {name:'Апскейл статики',                  cat:'post',     startOffset:12, dur:1, comment:'', deps:[8]},
+      {name:'Согласование с клиентом (статика)',cat:'approval', startOffset:13, dur:2, comment:'', deps:[9]},
+      {name:'Правки + согласование правок',     cat:'approval', startOffset:15, dur:2, comment:'', deps:[10]},
+      {name:'Генерация анимации',               cat:'anim',     startOffset:10, dur:4, comment:'', deps:[5]},
+      {name:'Премонтаж анимации',               cat:'anim',     startOffset:14, dur:2, comment:'', deps:[12]},
+      {name:'Внутреннее согл. анимации',        cat:'approval', startOffset:16, dur:1, comment:'', deps:[13]},
+      {name:'Согласование анимации с клиентом', cat:'approval', startOffset:17, dur:2, comment:'', deps:[14]},
+      {name:'Правки анимации',                  cat:'approval', startOffset:19, dur:2, comment:'', deps:[15]},
+      {name:'Апскейл анимации',                 cat:'post',     startOffset:21, dur:1, comment:'Должны быть готовы ГЗК и музыка', deps:[16]},
+      {name:'Монтаж',                           cat:'post',     startOffset:22, dur:2, comment:'Зависит от расширения и формата', deps:[17]},
+      {name:'Апскейл финальный',                cat:'post',     startOffset:24, dur:1, comment:'', deps:[18]},
+      {name:'Выдача готового ролика',            cat:'delivery', startOffset:25, dur:2, comment:'', deps:[19]},
+    ]
+  },
+  ai_static: {
+    name:'AI-статика', duration:14,
+    tasks:[
+      {name:'Бриф и установочный созвон', cat:'pre',      startOffset:0,  dur:1, comment:'', deps:[]},
+      {name:'Концепция и референсы',      cat:'pre',      startOffset:1,  dur:2, comment:'', deps:[0]},
+      {name:'Генерация персонажей',       cat:'visual',   startOffset:2,  dur:3, comment:'', deps:[1]},
+      {name:'Внутреннее согласование',    cat:'approval', startOffset:5,  dur:1, comment:'', deps:[2]},
+      {name:'Клинап и ретушь',            cat:'post',     startOffset:6,  dur:2, comment:'', deps:[3]},
+      {name:'Согласование с клиентом',    cat:'approval', startOffset:8,  dur:2, comment:'', deps:[4]},
+      {name:'Правки',                     cat:'post',     startOffset:10, dur:2, comment:'', deps:[5]},
+      {name:'Апскейл финальных кадров',   cat:'post',     startOffset:12, dur:1, comment:'', deps:[6]},
+      {name:'Выдача материалов',          cat:'delivery', startOffset:13, dur:1, comment:'', deps:[7]},
+    ]
+  },
+  animation: {
+    name:'Анимационный ролик', duration:21,
+    tasks:[
+      {name:'Бриф и техзадание',          cat:'pre',      startOffset:0,  dur:1, comment:'', deps:[]},
+      {name:'Раскадровка',                cat:'pre',      startOffset:1,  dur:3, comment:'', deps:[0]},
+      {name:'Согласование раскадровки',   cat:'approval', startOffset:4,  dur:2, comment:'', deps:[1]},
+      {name:'Озвучка / голос за кадром',  cat:'pre',      startOffset:3,  dur:4, comment:'', deps:[0]},
+      {name:'Анимация (черновик)',         cat:'anim',     startOffset:6,  dur:5, comment:'', deps:[2]},
+      {name:'Внутренний просмотр',        cat:'approval', startOffset:11, dur:1, comment:'', deps:[4]},
+      {name:'Согласование с клиентом',    cat:'approval', startOffset:12, dur:2, comment:'', deps:[5]},
+      {name:'Финальная анимация + правки',cat:'anim',     startOffset:14, dur:3, comment:'', deps:[6]},
+      {name:'Монтаж и звук',              cat:'post',     startOffset:17, dur:2, comment:'', deps:[7,3]},
+      {name:'Цветокоррекция',             cat:'post',     startOffset:19, dur:1, comment:'', deps:[8]},
+      {name:'Финальная выдача',           cat:'delivery', startOffset:20, dur:1, comment:'', deps:[9]},
+    ]
+  },
+  social: {
+    name:'Контент для соцсетей', duration:10,
+    tasks:[
+      {name:'Бриф / контент-план',        cat:'pre',      startOffset:0, dur:1, comment:'', deps:[]},
+      {name:'Генерация изображений',      cat:'visual',   startOffset:1, dur:3, comment:'', deps:[0]},
+      {name:'Тексты и подписи',           cat:'pre',      startOffset:1, dur:2, comment:'', deps:[0]},
+      {name:'Согласование с клиентом',    cat:'approval', startOffset:4, dur:2, comment:'', deps:[1,2]},
+      {name:'Правки',                     cat:'post',     startOffset:6, dur:2, comment:'', deps:[3]},
+      {name:'Планирование и публикация',  cat:'delivery', startOffset:8, dur:2, comment:'', deps:[4]},
+    ]
+  },
+  empty:{name:'Пустой проект', duration:14, tasks:[]}
+};
+
+/* ============================================================
+   DATE HELPERS
+============================================================ */
+const parseDate = s => { if(!s) return null; const[y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const formatDate = d => { if(!d) return ''; return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const pad = n => String(n).padStart(2,'0');
+const addDays = (d,n) => { const r=new Date(d); r.setDate(r.getDate()+n); return r; };
+const diffDays = (a,b) => Math.round((b-a)/86400000);
+const isWeekend = d => { const w=d.getDay(); return w===0||w===6; };
+const isSameDay = (a,b) => a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+
+/* ============================================================
+   INIT
+============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const end = addDays(today, 27);
+  document.getElementById('startDate').value = formatDate(today);
+  document.getElementById('endDate').value   = formatDate(end);
+  projectData.startDate = today;
+  projectData.endDate   = end;
+
+  // theme
+  const tt = document.querySelector('[data-theme-toggle]');
+  const root = document.documentElement;
+  let theme = matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+  root.setAttribute('data-theme',theme);
+  tt.addEventListener('click',()=>{
+    theme = theme==='dark'?'light':'dark';
+    root.setAttribute('data-theme',theme);
+    tt.innerHTML = theme==='dark'
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  });
+
+  document.getElementById('projectName').addEventListener('input', e => { projectData.name = e.target.value; });
+  renderGantt();
+});
+
+function onDateChange(){
+  const s = parseDate(document.getElementById('startDate').value);
+  const e = parseDate(document.getElementById('endDate').value);
+  if(!s||!e||s>=e) return;
+  projectData.startDate = s;
+  projectData.endDate   = e;
+  renderGantt();
+}
+
+/* ============================================================
+   LOAD PIPELINE
+============================================================ */
+function loadPipeline(key){
+  if(!key) return;
+  const tpl = PIPELINES[key]; if(!tpl) return;
+  const start = projectData.startDate || new Date();
+
+  // build tasks with IDs
+  const newTasks = tpl.tasks.map((t,i) => ({
+    id: Date.now()+i,
+    name: t.name, cat: t.cat,
+    start: formatDate(addDays(start, t.startOffset)),
+    end:   formatDate(addDays(start, t.startOffset + t.dur - 1)),
+    comment: t.comment,
+    deps: [] // will fill with real IDs below
+  }));
+
+  // map indices → IDs
+  tpl.tasks.forEach((t,i) => {
+    newTasks[i].deps = t.deps.map(di => newTasks[di].id);
+  });
+
+  projectData.tasks = newTasks;
+  const maxEnd = newTasks.reduce((mx,t) => {
+    const ed = parseDate(t.end);
+    return ed&&ed>mx?ed:mx;
+  }, addDays(start, tpl.duration));
+  projectData.endDate = addDays(maxEnd, 2);
+  document.getElementById('endDate').value = formatDate(projectData.endDate);
+  document.getElementById('pipelineSelect').value = '';
+  renderGantt();
+  toast(`Загружен шаблон: ${tpl.name}`);
+}
+
+/* ============================================================
+   CASCADE — пересчёт зависимых этапов
+   При изменении дат задачи рекурсивно сдвигаем всех потомков.
+   Логика: если родительский этап заканчивается в день E,
+   зависимый должен начинаться не раньше E+1+lag.
+============================================================ */
+function cascadeFromTask(changedId, visited = new Set()){
+  if(visited.has(changedId)) return; // защита от циклов
+  visited.add(changedId);
+
+  const changed = projectData.tasks.find(t=>t.id===changedId);
+  if(!changed||!changed.end) return;
+  const changedEnd = parseDate(changed.end);
+
+  // Найти все задачи, которые зависят от changedId
+  projectData.tasks.forEach(task => {
+    if(!task.deps||!task.deps.includes(changedId)) return;
+
+    // Найти самую позднюю дату окончания среди ВСЕХ его predecessors
+    let latestPredEnd = null;
+    task.deps.forEach(depId => {
+      const dep = projectData.tasks.find(t=>t.id===depId);
+      if(!dep||!dep.end) return;
+      const de = parseDate(dep.end);
+      if(!latestPredEnd||de>latestPredEnd) latestPredEnd = de;
+    });
+    if(!latestPredEnd) return;
+
+    const lag = task.lag||0; // буфер в днях (по умолчанию 0)
+    const minStart = addDays(latestPredEnd, 1 + lag);
+    const currentStart = parseDate(task.start);
+    if(!currentStart) return;
+
+    if(minStart > currentStart){
+      const dur = task.end ? diffDays(parseDate(task.start), parseDate(task.end)) : 0;
+      task.start = formatDate(minStart);
+      task.end   = formatDate(addDays(minStart, dur));
+      cascadeFromTask(task.id, visited); // рекурсия вниз по цепочке
+    }
+  });
+}
+
+/* ============================================================
+   RENDER
+============================================================ */
+const TASK_W = 260, COMMENT_W = 180, DAY_W = 36, ROW_H = 40;
+
+function renderGantt(){
+  const container = document.getElementById('ganttContainer');
+  const start = projectData.startDate, end = projectData.endDate;
+  if(!start||!end) return;
+
+  const totalDays = diffDays(start,end)+1;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dates = Array.from({length:totalDays},(_,i)=>addDays(start,i));
+
+  // months
+  const months = [];
+  let cur = null;
+  dates.forEach((d,i)=>{
+    const mk2 = `${d.getFullYear()}-${d.getMonth()}`;
+    if(!cur||cur.key!==mk2){ cur={key:mk2,label:d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}),start:i,count:1}; months.push(cur); }
+    else cur.count++;
+  });
+
+  const gridCols = `${TASK_W}px ${COMMENT_W}px repeat(${totalDays}, ${DAY_W}px)`;
+
+  container.style.cssText = `display:grid;grid-template-columns:${gridCols};min-width:${TASK_W+COMMENT_W+totalDays*DAY_W}px;position:relative;`;
+  container.innerHTML = '';
+
+  // ── Row 1+2 sticky headers ──
+  const taskHead = mk('div',['gc','gc-head-task','g-task-col'],'',1,3,1,2);
+  taskHead.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Этапы`;
+  container.appendChild(taskHead);
+
+  const commentHead = mk('div',['gc','gc-head-comment','g-comment-col'],'',1,2,1,3);
+  commentHead.textContent='Комментарий';
+  commentHead.style.left = TASK_W+'px';
+  container.appendChild(commentHead);
+
+  months.forEach(m=>{
+    const c = mk('div',['gc','gc-head-month'],'',1,3+m.start,1,3+m.start+m.count);
+    c.textContent = m.label.charAt(0).toUpperCase()+m.label.slice(1);
+    container.appendChild(c);
+  });
+
+  dates.forEach((d,i)=>{
+    const cls=['gc','gc-head-day'];
+    if(isWeekend(d)) cls.push('weekend');
+    if(isSameDay(d,today)) cls.push('today');
+    const c = mk('div',cls,'',2,3+i,2,3+i+1);
+    c.innerHTML=`<div style="font-weight:600">${d.getDate()}</div>`;
+    container.appendChild(c);
+  });
+
+  // ── Task rows ──
+  // KEY FIX: bars render as absolute children INSIDE the first day-cell of each row.
+  // This guarantees bar vertical position always matches its row label.
+  const barCells = {}; // taskId -> {anchorCell, startCol, widthPx}
+
+  projectData.tasks.forEach((task,rowIdx)=>{
+    const row = rowIdx+3;
+    const isGroup = task.cat==='group';
+
+    const tCls=['gc','gc-task','g-task-col'];
+    if(isGroup) tCls.push('group-header');
+    const tCell = mk('div',tCls,'',row,1,row,2);
+    tCell.innerHTML=`
+      <input type="text" class="editable" value="${esc(task.name)}" placeholder="Название"
+        data-id="${task.id}"
+        onchange="updateField(${task.id},'name',this.value)"
+        onkeydown="if(event.key==='Enter')this.blur()">
+      <button class="row-delete" onclick="deleteTask(${task.id})" aria-label="Удалить">✕</button>`;
+    container.appendChild(tCell);
+
+    const cCell = mk('div',['gc','gc-comment','g-comment-col'],'',row,2,row,3);
+    cCell.style.left=TASK_W+'px';
+    cCell.innerHTML=`<input type="text" class="comment-editable" value="${esc(task.comment||'')}" placeholder="Комментарий…"
+      onchange="updateField(${task.id},'comment',this.value)"
+      onkeydown="if(event.key==='Enter')this.blur()">`;
+    container.appendChild(cCell);
+
+    const taskStart = parseDate(task.start), taskEnd = parseDate(task.end);
+    let barStartCol = null, barEndCol = null;
+
+    dates.forEach((d,i)=>{
+      const cls=['gc','gc-day'];
+      if(isWeekend(d)) cls.push('weekend');
+      if(isSameDay(d,today)) cls.push('today-col');
+      const c = mk('div',cls,'',row,3+i,row,3+i+1);
+      c.style.position = 'relative'; // needed for bar child positioning
+      c.title=`${d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})} — ${task.name}`;
+      c.dataset.taskId = task.id;
+      c.dataset.dayIdx = i;
+      c.addEventListener('click',()=>openEditPanel(task.id));
+      container.appendChild(c);
+
+      if(taskStart&&taskEnd){
+        const si=diffDays(start,taskStart), ei=diffDays(start,taskEnd);
+        if(i===Math.max(0,si)){
+          barStartCol=i;
+          barEndCol=Math.min(totalDays-1,ei);
+          // Store reference to anchor cell for this task
+          barCells[task.id]={anchorCell:c, anchorDayIdx:i, startCol:barStartCol, endCol:barEndCol, cat:task.cat, name:task.name, taskId:task.id};
+        }
+      }
+    });
+  });
+
+  // ── Add row button ──
+  const addBtnRow = 3+projectData.tasks.length;
+  const addBtn = mk('div',['add-row-btn','g-task-col'],'',addBtnRow,1,addBtnRow,2);
+  addBtn.innerHTML=`<span style="font-size:16px;color:var(--color-primary)">+</span> Добавить этап`;
+  addBtn.addEventListener('click',openAddModal);
+  container.appendChild(addBtn);
+
+  const emptyC = mk('div',['gc','g-comment-col'],'',addBtnRow,2,addBtnRow,3);
+  emptyC.style.cssText='background:var(--color-surface-offset);left:'+TASK_W+'px';
+  container.appendChild(emptyC);
+
+  dates.forEach((_,i)=>{
+    container.appendChild(mk('div',['gc'],'',addBtnRow,3+i,addBtnRow,3+i+1));
+  });
+
+  // ── Today line placeholder (will be positioned in rAF) ──
+  const todayIdx = diffDays(start,today);
+
+  // ── Render bars and arrows AFTER layout via rAF so getBoundingClientRect is accurate ──
+  requestAnimationFrame(()=>{
+    const wrap = document.getElementById('ganttWrap');
+    const wrapRect = wrap.getBoundingClientRect();
+    const scrollLeft = wrap.scrollLeft;
+    const scrollTop = wrap.scrollTop;
+
+    // SVG overlay for arrows — absolutely positioned over the entire container
+    const containerRect = container.getBoundingClientRect();
+
+    // Remove any existing overlay
+    container.querySelectorAll('.gantt-bars-layer').forEach(el=>el.remove());
+
+    const barsLayer = document.createElement('div');
+    barsLayer.className='gantt-bars-layer';
+    // Position relative to container, but pointer-events:none so grid clicks pass through
+    barsLayer.style.cssText='position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:15;overflow:visible';
+    container.appendChild(barsLayer);
+
+    // Today line
+    if(todayIdx>=0&&todayIdx<totalDays){
+      const ln=document.createElement('div');
+      ln.className='today-line';
+      // position relative to container left edge
+      const lx = TASK_W+COMMENT_W+todayIdx*DAY_W+DAY_W/2;
+      ln.style.cssText=`left:${lx}px;top:0;bottom:0;position:absolute;`;
+      barsLayer.appendChild(ln);
+    }
+
+    // SVG for arrows
+    const svgNS='http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS,'svg');
+    svg.setAttribute('class','dep-svg');
+    svg.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:13;overflow:visible';
+    const defs=document.createElementNS(svgNS,'defs');
+    const marker=document.createElementNS(svgNS,'marker');
+    marker.setAttribute('id','arrowhead'); marker.setAttribute('markerWidth','6');
+    marker.setAttribute('markerHeight','6'); marker.setAttribute('refX','5'); marker.setAttribute('refY','3');
+    marker.setAttribute('orient','auto');
+    const poly=document.createElementNS(svgNS,'polygon');
+    poly.setAttribute('points','0 0, 6 3, 0 6'); poly.setAttribute('fill','var(--color-gold)');
+    marker.appendChild(poly); defs.appendChild(marker); svg.appendChild(defs);
+    barsLayer.appendChild(svg);
+
+    // Draw bars using getBoundingClientRect of anchor cells
+    const barById = {}; // taskId -> {leftPx, topPx, widthPx} in container coords
+
+    Object.values(barCells).forEach(bp=>{
+      const anchorRect = bp.anchorCell.getBoundingClientRect();
+      // Convert to container-relative coords
+      const leftPx = anchorRect.left - containerRect.left + 3;
+      const topPx = anchorRect.top - containerRect.top;
+      const rowH = anchorRect.height;
+      const widthPx = (bp.endCol - bp.startCol + 1)*DAY_W - 6;
+
+      const bar=document.createElement('div');
+      bar.className=`gantt-bar cat-${bp.cat}`;
+      if(bp.taskId===selectedTaskId) bar.classList.add('selected');
+      bar.style.cssText=`position:absolute;left:${leftPx}px;width:${widthPx}px;top:${topPx + (rowH-22)/2}px;`;
+      bar.textContent=widthPx>60?bp.name:'';
+      bar.title=bp.name;
+      bar.dataset.taskId=bp.taskId;
+      bar.style.pointerEvents='all';
+      bar.addEventListener('click',()=>openEditPanel(bp.taskId));
+      barsLayer.appendChild(bar);
+
+      barById[bp.taskId]={
+        leftPx, widthPx,
+        topPx: topPx + (rowH-22)/2,
+        centerY: topPx + rowH/2
+      };
+    });
+
+    // Draw dependency arrows
+    projectData.tasks.forEach(task=>{
+      if(!task.deps||task.deps.length===0) return;
+      const to=barById[task.id]; if(!to) return;
+      task.deps.forEach(depId=>{
+        const from=barById[depId]; if(!from) return;
+        const x1=from.leftPx+from.widthPx;
+        const y1=from.centerY;
+        const x2=to.leftPx;
+        const y2=to.centerY;
+        const highlighted=(task.id===selectedTaskId||depId===selectedTaskId);
+        const midX=x1+Math.max((x2-x1)/2,12);
+        const d=`M${x1},${y1} L${midX},${y1} L${midX},${y2} L${x2},${y2}`;
+        const path=document.createElementNS(svgNS,'path');
+        path.setAttribute('d',d);
+        path.setAttribute('class','dep-arrow'+(highlighted?' highlighted':''));
+        svg.appendChild(path);
+      });
+    });
+
+    updateStats();
+  });
+}
+
+/* createElement helper: mk(tag,classes,text, gridRowStart,gridColStart, gridRowEnd,gridColEnd) */
+function mk(tag,classes,text,rs,cs,re,ce){
+  const e=document.createElement(tag);
+  if(classes.length) e.className=classes.join(' ');
+  if(text) e.textContent=text;
+  e.style.gridRow=`${rs}/${re}`;
+  e.style.gridColumn=`${cs}/${ce}`;
+  return e;
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ============================================================
+   TASK CRUD
+============================================================ */
+function updateField(id,field,value){
+  const task=projectData.tasks.find(t=>t.id===id);
+  if(!task) return;
+  const oldStart=task.start, oldEnd=task.end;
+  task[field]=value;
+
+  if(field==='start'||field==='end'){
+    const s=parseDate(task.start), e=parseDate(task.end);
+    if(s&&e&&e<s){ task.end=task.start; }
+    // CASCADE
+    cascadeFromTask(id);
+    renderGantt();
+    if(selectedTaskId===id) openEditPanel(id);
+  }
+}
+
+function deleteTask(id){
+  // remove from other tasks' deps
+  projectData.tasks.forEach(t=>{ t.deps=t.deps.filter(d=>d!==id); });
+  projectData.tasks=projectData.tasks.filter(t=>t.id!==id);
+  if(selectedTaskId===id) closeEditPanel();
+  renderGantt();
+  toast('Этап удалён');
+}
+
+function addDep(toId, fromId){
+  const task=projectData.tasks.find(t=>t.id===toId);
+  if(!task||task.deps.includes(fromId)||toId===fromId) return;
+  // cycle check
+  if(wouldCycle(toId, fromId)){ toast('⚠️ Циклическая зависимость!'); return; }
+  task.deps.push(fromId);
+  cascadeFromTask(fromId);
+  renderGantt();
+  openEditPanel(toId);
+}
+
+function removeDep(toId, fromId){
+  const task=projectData.tasks.find(t=>t.id===toId);
+  if(!task) return;
+  task.deps=task.deps.filter(d=>d!==fromId);
+  renderGantt();
+  openEditPanel(toId);
+}
+
+// simple cycle detection: would adding fromId→toId create a cycle?
+function wouldCycle(toId, fromId){
+  // check if toId is reachable from fromId through existing deps
+  const visited=new Set();
+  function reach(id){
+    if(visited.has(id)) return false;
+    visited.add(id);
+    if(id===toId) return true;
+    const t=projectData.tasks.find(x=>x.id===id);
+    if(!t||!t.deps) return false;
+    return t.deps.some(d=>reach(d));
+  }
+  return reach(fromId);
+}
+
+/* ============================================================
+   EDIT PANEL
+============================================================ */
+function openEditPanel(taskId){
+  const task=projectData.tasks.find(t=>t.id===taskId);
+  if(!task) return;
+  selectedTaskId=taskId;
+
+  const s=parseDate(task.start), e=parseDate(task.end);
+  const dur=(s&&e)?diffDays(s,e)+1:'—';
+
+  // build dep predecessors list
+  const depItems = (task.deps||[]).map(depId=>{
+    const dep=projectData.tasks.find(t=>t.id===depId);
+    if(!dep) return '';
+    return `<div class="dep-item">
+      <span class="dep-item-name" title="${esc(dep.name)}">${esc(dep.name)}</span>
+      <button class="dep-item-del" onclick="removeDep(${task.id},${depId})" title="Убрать зависимость">✕</button>
+    </div>`;
+  }).join('');
+
+  // build "add dep" select — all other tasks except self and already-deps
+  const existingDeps=new Set(task.deps||[]);
+  const depOptions=projectData.tasks
+    .filter(t=>t.id!==taskId&&!existingDeps.has(t.id))
+    .map(t=>`<option value="${t.id}">${esc(t.name)}</option>`)
+    .join('');
+
+  document.getElementById('editPanelBody').innerHTML=`
+    <div class="field-group">
+      <label class="field-label">Название этапа</label>
+      <input type="text" class="field-input" value="${esc(task.name)}"
+        onchange="updateField(${task.id},'name',this.value)">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field-group">
+        <label class="field-label">Дата начала</label>
+        <input type="date" class="field-input" value="${task.start||''}"
+          onchange="updateField(${task.id},'start',this.value)">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Дата завершения</label>
+        <input type="date" class="field-input" value="${task.end||''}"
+          onchange="updateField(${task.id},'end',this.value)">
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="field-label" style="margin:0">Длительность:</span>
+      <span class="dur-badge">${dur} дн.</span>
+    </div>
+    <div class="field-group">
+      <span class="field-label">Категория</span>
+      <div class="cat-picker">
+        ${Object.entries(CAT_LABELS).map(([k,v])=>`
+          <div class="cat-chip ${task.cat===k?'active':''}" data-cat="${k}"
+            onclick="updateField(${task.id},'cat','${k}');openEditPanel(${task.id});renderGantt()">${v}</div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- ── DEPENDENCIES ── -->
+    <div class="field-group">
+      <span class="field-label">Зависит от (predecessor)</span>
+      <div class="cascade-info">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div><strong>Каскадный сдвиг включён</strong>При изменении дат предшественника все зависимые этапы сдвинутся автоматически.</div>
+      </div>
+      <div class="dep-list">
+        ${depItems||'<div class="dep-empty">Нет зависимостей — этап независимый</div>'}
+      </div>
+      ${depOptions?`
+      <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+        <select class="field-input" id="newDepSelect" style="flex:1;font-size:var(--text-xs)">
+          <option value="">— выбрать предшественника —</option>
+          ${depOptions}
+        </select>
+        <button class="btn btn-secondary" style="flex-shrink:0" onclick="addDepFromPanel(${task.id})">+ Добавить</button>
+      </div>`:'<div style="font-size:var(--text-xs);color:var(--color-text-faint);font-style:italic">Все этапы уже добавлены в зависимости</div>'}
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Буфер (дней после predecessor)</label>
+      <input type="number" class="field-input lag-input" style="width:80px" value="${task.lag||0}" min="0"
+        onchange="updateLag(${task.id},this.value)">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Комментарий</label>
+      <textarea class="field-input" rows="3"
+        onchange="updateField(${task.id},'comment',this.value)">${esc(task.comment||'')}</textarea>
+    </div>
+    <button class="btn" style="background:var(--color-error-highlight);color:var(--color-error);width:100%;justify-content:center;gap:8px"
+      onclick="deleteTask(${task.id})">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      Удалить этап
+    </button>
+  `;
+  document.getElementById('editPanel').classList.add('open');
+  renderGantt();
+}
+
+function addDepFromPanel(taskId){
+  const sel=document.getElementById('newDepSelect');
+  if(!sel||!sel.value) return;
+  addDep(taskId, parseInt(sel.value));
+}
+
+function updateLag(id,val){
+  const task=projectData.tasks.find(t=>t.id===id);
+  if(!task) return;
+  task.lag=Math.max(0,parseInt(val)||0);
+  cascadeFromTask(id);
+  renderGantt();
+  openEditPanel(id);
+}
+
+function closeEditPanel(){
+  selectedTaskId=null;
+  document.getElementById('editPanel').classList.remove('open');
+  renderGantt();
+}
+
+/* ============================================================
+   ADD MODAL
+============================================================ */
+function openAddModal(){
+  const s=projectData.startDate;
+  document.getElementById('newTaskStart').value=s?formatDate(s):'';
+  document.getElementById('newTaskEnd').value=s?formatDate(addDays(s,2)):'';
+  document.getElementById('newTaskName').value='';
+  document.getElementById('newTaskComment').value='';
+  newTaskCat='pre';
+  document.querySelectorAll('#newTaskCatPicker .cat-chip').forEach(c=>c.classList.toggle('active',c.dataset.cat==='pre'));
+  document.getElementById('addModal').classList.add('open');
+  setTimeout(()=>document.getElementById('newTaskName').focus(),100);
+}
+function closeAddModal(e){
+  if(e&&e.target!==document.getElementById('addModal')) return;
+  document.getElementById('addModal').classList.remove('open');
+}
+function selectNewCat(cat){
+  newTaskCat=cat;
+  document.querySelectorAll('#newTaskCatPicker .cat-chip').forEach(c=>c.classList.toggle('active',c.dataset.cat===cat));
+}
+function addTaskFromModal(){
+  const name=document.getElementById('newTaskName').value.trim();
+  if(!name){ document.getElementById('newTaskName').focus(); return; }
+  const task={
+    id:Date.now(), name, cat:newTaskCat,
+    start:document.getElementById('newTaskStart').value,
+    end:document.getElementById('newTaskEnd').value,
+    comment:document.getElementById('newTaskComment').value.trim(),
+    deps:[], lag:0
+  };
+  projectData.tasks.push(task);
+  document.getElementById('addModal').classList.remove('open');
+  renderGantt();
+  toast(`Этап добавлен: ${name}`);
+}
+
+/* ============================================================
+   STATS
+============================================================ */
+function updateStats(){
+  const total=projectData.tasks.length;
+  const s=projectData.startDate, e=projectData.endDate;
+  const span=(s&&e)?diffDays(s,e)+1:0;
+  const depsCount=projectData.tasks.reduce((n,t)=>n+(t.deps?t.deps.length:0),0);
+  document.getElementById('statsWrap').innerHTML=`
+    <span style="font-size:var(--text-xs);color:var(--color-text-muted)">
+      <strong style="color:var(--color-text)">${total}</strong> этапов &nbsp;·&nbsp;
+      <strong style="color:var(--color-text)">${span}</strong> дней &nbsp;·&nbsp;
+      <strong style="color:var(--color-gold)">${depsCount}</strong> связей
+    </span>`;
+}
+
+/* ============================================================
+   EXPORT CSV
+============================================================ */
+function exportCSV(){
+  const rows=[['Этап','Категория','Дата начала','Дата завершения','Длит. (дн)','Зависит от','Комментарий']];
+  projectData.tasks.forEach(t=>{
+    const s=parseDate(t.start),e=parseDate(t.end);
+    const dur=(s&&e)?diffDays(s,e)+1:'';
+    const depNames=(t.deps||[]).map(id=>{const d=projectData.tasks.find(x=>x.id===id);return d?d.name:''}).filter(Boolean).join('; ');
+    rows.push([t.name,CAT_LABELS[t.cat]||t.cat,t.start,t.end,dur,depNames,t.comment||'']);
+  });
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`${document.getElementById('projectName').value||'project'}-gantt.csv`; a.click();
+  toast('CSV экспортирован');
+}
+
+/* ============================================================
+   TOAST
+============================================================ */
+function toast(msg){
+  const wrap=document.getElementById('toastWrap');
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  wrap.appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(),300); },2500);
+}
+</script>
+</body>
+</html>
